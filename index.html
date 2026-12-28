@@ -73,6 +73,48 @@ select,.btn{font:inherit;font-weight:700;border-radius:30px;border:2px solid #cc
 .fact{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--cardbg);position:relative;overflow:hidden}
 .fact span{display:block;background:rgba(255,255,255,.92);border-radius:8px;padding:8px 10px;font-size:14px}
 .src{font-size:12.5px;color:#666;margin-top:10px}
+.paper{margin-top:14px;padding:12px 14px;border:2px dashed var(--accent);border-radius:14px;background:#faf6ee}
+.paper p{margin:4px 0 10px;font-size:14px;color:#555}
+.paper p:last-child{margin:10px 0 0}
+.paper .btn{display:inline-block;text-decoration:none;margin-right:4px}
+/* arkusz do druku: 2 strony A4 (treść buduje src/print.js) */
+#sheet{display:none}
+@page{size:A4 portrait;margin:0}
+@media print{
+ body{background:#fff}
+ #home{padding:10mm}
+ #game,body:has(#sheet .sp) .made{display:none!important}
+ #sheet{display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+/* min-height, nie height: za długa treść ma dać trzecią stronę, którą wykryje tools/pdf.py */
+.sp{width:210mm;min-height:296mm;padding:8mm;display:flex;flex-direction:column;color:#2b2118;font-size:10.5pt;line-height:1.38}
+.sp+.sp{break-before:page}
+.spHead,.spBoard{outline:.5mm solid var(--line);outline-offset:-.5mm}
+.spHead{background:var(--cardbg);border-radius:5mm;padding:3.5mm;display:flex}
+.spHead div{background:#fff;border-radius:3mm;padding:1.5mm 5mm;display:flex;align-items:baseline;gap:4mm}
+.spHead h2{font-family:Marcellus,serif;font-weight:400;font-size:25pt;line-height:1.2;margin:0}
+.spHead span{font-weight:600;font-size:12pt}
+.spBoard{margin:auto 0;background:var(--cardbg);border-radius:7mm;padding:6mm}
+.spBoard svg{display:block;width:100%}
+.spLegend{display:flex;justify-content:center;gap:10mm;font-weight:800;font-size:12pt;margin-bottom:3mm}
+.spLegend span{display:flex;align-items:center;gap:2mm}
+.spLegend svg{width:8mm;height:8mm}
+.spFact{text-align:center;margin:0 6mm 4mm}
+.spFoot{display:flex;align-items:center;justify-content:space-between;gap:6mm;margin-top:auto;padding-top:3mm;font-size:8pt;line-height:1.35;color:#555}
+.spFoot .by{display:flex;align-items:center;gap:2mm;white-space:nowrap;font-family:'Space Grotesk',sans-serif;font-weight:500;font-size:9pt;color:#0F1318}
+.spFoot svg{height:8mm;width:auto}
+.spRules{margin-top:4mm;font-size:12pt}
+.spRules h3,.spCut h3{font-family:Marcellus,serif;font-weight:400;font-size:16pt;line-height:1.2;margin:0 0 1.5mm}
+.spRules p{margin:0 0 1.5mm}
+.spRules ul{margin:0;padding-left:5mm}
+.spRules li{margin:0 0 1.2mm}
+.spStart{float:right;width:56mm;margin:0 0 2mm 5mm;text-align:center;font-size:9pt}
+.spStart svg{display:block;width:100%;margin-bottom:1mm}
+.spCut{margin-top:auto;border-top:.4mm dashed #555;padding-top:3mm}
+.spCut p{margin:0 0 2mm;font-size:9pt}
+.spPieces{display:flex;flex-wrap:wrap;gap:1.5mm}
+.spPieces svg{flex:none}
+.spPieces+.spPieces{margin-top:2mm}
 </style>
 </head>
 <body>
@@ -120,6 +162,13 @@ select,.btn{font:inherit;font-weight:700;border-radius:30px;border:2px solid #cc
       <svg id="board" xmlns="http://www.w3.org/2000/svg"></svg>
       <button class="btn main" id="finish" hidden>✔ Zakończ ruch</button>
       <div id="info"></div>
+      <div class="paper">
+        <b>Zagraj w domu na papierze</b>
+        <p>Kolorowa plansza na pierwszej kartce, zasady i pionki do wycięcia na drugiej (A4).</p>
+        <a class="btn main" id="pdf" download>⬇ Pobierz PDF</a>
+        <button class="btn" id="print">🖨 Drukuj</button>
+        <p id="pdfNote" hidden>Masz tylko plik index.html, bez folderu pdf? Użyj „Drukuj” i wybierz „Zapisz jako PDF”.</p>
+      </div>
     </div></div>
     <div class="panel rules">
       <h3>Zasady</h3>
@@ -130,7 +179,8 @@ select,.btn{font:inherit;font-weight:700;border-radius:30px;border:2px solid #cc
     </div>
   </div>
 </section>
-<div class="made"><a href="https://github.com/husk007/etno-planszowki" target="_blank" rel="noopener" title="Wykonane przez huSk">Wykonane przez <svg width="90" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 420" role="img" aria-label="huSk"><g transform="translate(20, 20) scale(0.742)"><path fill-rule="evenodd" fill="#0F1318" d="M 256 28 A 228 228 0 1 0 256 484 A 228 228 0 1 0 256 28 Z M 162 158 L 76 244 Q 64 256 76 268 L 162 354 L 162 316 L 102 256 L 162 196 Z M 350 158 L 436 244 Q 448 256 436 268 L 350 354 L 350 316 L 410 256 L 350 196 Z M 251 82 C 251 142 177 166 177 256 C 177 302 196 330 220 348 L 236 328 C 216 313 203 290 203 256 C 203 176 277 154 277 82 Z M 261 430 C 261 370 335 346 335 256 C 335 210 316 182 292 164 L 276 184 C 296 199 309 222 309 256 C 309 336 235 358 235 430 Z M 260.4 220.3 A 22 36 7 1 1 251.6 291.7 A 22 36 7 1 1 260.4 220.3 Z"/></g><text x="454" y="274" font-family="'Space Grotesk', 'Segoe UI', system-ui, sans-serif" font-size="188" font-weight="700" letter-spacing="-4" fill="#0F1318">huSk</text></svg></a></div>
+<div id="sheet" aria-hidden="true"></div>
+<div class="made"><a href="https://github.com/husk007/etno-planszowki" target="_blank" rel="noopener" title="Wykonane przez huSk">Wykonane przez <svg id="logo" width="90" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 420" role="img" aria-label="huSk"><g transform="translate(20, 20) scale(0.742)"><path fill-rule="evenodd" fill="#0F1318" d="M 256 28 A 228 228 0 1 0 256 484 A 228 228 0 1 0 256 28 Z M 162 158 L 76 244 Q 64 256 76 268 L 162 354 L 162 316 L 102 256 L 162 196 Z M 350 158 L 436 244 Q 448 256 436 268 L 350 354 L 350 316 L 410 256 L 350 196 Z M 251 82 C 251 142 177 166 177 256 C 177 302 196 330 220 348 L 236 328 C 216 313 203 290 203 256 C 203 176 277 154 277 82 Z M 261 430 C 261 370 335 346 335 256 C 335 210 316 182 292 164 L 276 184 C 296 199 309 222 309 256 C 309 336 235 358 235 430 Z M 260.4 220.3 A 22 36 7 1 1 251.6 291.7 A 22 36 7 1 1 260.4 220.3 Z"/></g><text x="454" y="274" font-family="'Space Grotesk', 'Segoe UI', system-ui, sans-serif" font-size="188" font-weight="700" letter-spacing="-4" fill="#0F1318">huSk</text></svg></a></div>
 <script>
 // ===== Silnik wspólny =====
 const E = -1;
@@ -653,6 +703,7 @@ const GAMES = [];
     id: 'jasyr', name: 'Jasyr', country: 'I Rzeczpospolita', flag: '🇵🇱', G, depth: 4, cap: 160,
     players: ['Białe', 'Karmazynowe'],
     theme: { bg: '#5c0a1a', card: 'linear-gradient(180deg,#fff 0 50%,#9b111e 50%)', board: '#f1e4c8', line: '#9b111e', p0: '#ffffff', p1: '#9b111e', ring0: '#9b111e', ring1: '#d4af37', accent: '#d4af37', ink: '#fff' },
+    marks: { n: 10, text: 'Złote krążki to znaczniki: połóż jeden na łuczniku, który bił.' }, // tylko w wersji do druku
     spot: i => (i < 5 || i >= 20) ? '#4a3631' : '#6f9fd2',
     init() { const b = Array(25).fill(E); for (let x = 0; x < 5; x++) { b[id(4, x)] = 0; b[id(0, x)] = 1; } return { b, turn: 0, ply: 0, lost: [0, 0], pend: [0, 0], last: [null, null] }; },
     moves(s) {
@@ -877,11 +928,71 @@ const GAMES = [];
   });
 })();
 
+// ===== Arkusz do druku =====
+// Strona 1: pusta plansza. Strona 2: zasady, ustawienie początkowe i pionki do wycięcia.
+// Z tego samego arkusza korzysta przycisk „Drukuj” i tools/pdf.py (pliki w pdf/).
+const PAPER_BOARD_MM = 182; // szerokość planszy na kartce: 210 − 2×8 (margines) − 2×6 (ramka)
+
+// Zasady są pisane pod przeglądarkę – na papierze nie ma przycisków ani licznika ruchów.
+function paperRules(g) {
+  return g.rules
+    .replace(' przyciskiem „Zakończ ruch”', '')
+    .replace(' (przycisk „Zakończ ruch”)', '')
+    .replace(' lub 120 ruchów bez rozstrzygnięcia', '')
+    .replace(' albo minie limit ruchów', '')
+    .replace('(złota kropka)', '(złotym krążkiem)');
+}
+
+function pieceCounts(g) {
+  const s = g.init();
+  return [0, 1].map(p => count(s.b, p) + (s.hand ? s.hand[p] : 0));
+}
+
+function pieceSvg(g, p, mm) {
+  const svg = el('svg', { viewBox: '-22 -22 44 44', style: `width:${mm}mm;height:${mm}mm` });
+  drawPiece(svg, g, p, 0, 0, 60);
+  svg.querySelector('circle').remove(); // bez cienia – przeszkadza w wycinaniu
+  return svg.outerHTML;
+}
+
+function buildSheet(g) {
+  const T = g.theme, [n0, n1] = pieceCounts(g);
+  const head = sub => `<div class="spHead"><div><h2>${g.name}</h2><span>${g.flag} ${sub}</span></div></div>`;
+  const logo = $('#logo').cloneNode(true); logo.removeAttribute('id'); logo.removeAttribute('width');
+  const foot = txt => `<div class="spFoot"><span>${txt}</span><span class="by">Wykonane przez ${logo.outerHTML}</span></div>`;
+  const src = g.extra ? 'Gra dodana na podstawie źródeł internetowych.' : 'Inspiracja: zestaw „Etniczne gry planszowe ze świata”, etnowarsztaty.pl. Nieoficjalny, fanowski projekt.';
+
+  const board = el('svg', {}), { W, S } = drawBoard(board, g, true);
+  const mm = Math.min(22, PAPER_BOARD_MM / (W / S) * 0.68); // pionek dopasowany do odstępu między polami
+
+  const mini = el('svg', {}), d = drawBoard(mini, g), b = g.init().b;
+  b.forEach((v, i) => { if (v !== E) drawPiece(mini, g, own(v), d.X(i), d.Y(i), d.S); });
+  const empty = b.every(v => v === E);
+  const waiting = !empty && g.init().hand;
+
+  const mark = '<svg viewBox="-10 -10 20 20" style="width:7mm;height:7mm"><circle r="9" fill="#d4af37" stroke="#000"/></svg>';
+  const sheet = $('#sheet');
+  sheet.style.setProperty('--cardbg', T.card); sheet.style.setProperty('--line', T.line);
+  sheet.innerHTML = `<section class="sp">${head(g.country)}
+    <div class="spBoard">${board.outerHTML}</div>
+    <div class="spLegend">${[n0, n1].map((n, p) => `<span>${pieceSvg(g, p, 8)} ${g.players[p]} × ${n}</span>`).join('')}</div>
+    <p class="spFact">${g.fact}</p>
+    ${foot(src)}</section>
+  <section class="sp">${head('zasady gry')}
+    <div class="spRules"><div class="spStart">${mini.outerHTML}${empty ? 'Na początku plansza jest pusta' : 'Ustawienie początkowe' + (waiting ? ' (reszta pionków czeka obok)' : '')}</div>
+      <h3>Zasady</h3><p><b>Gracze:</b> ${g.players[0]} i ${g.players[1]}. Zaczynają: ${g.players[0]}.</p>${paperRules(g)}</div>
+    <div class="spCut"><h3>✂ Pionki do wycięcia</h3>
+      <p>Najlepiej naklej je wcześniej na karton. Zamiast nich możesz użyć guzików, monet, kamyków albo fasoli w dwóch kolorach.${g.marks ? ' ' + g.marks.text : ''}</p>
+      <div class="spPieces">${pieceSvg(g, 0, mm).repeat(n0)}${pieceSvg(g, 1, mm).repeat(n1)}</div>${g.marks ? `<div class="spPieces">${mark.repeat(g.marks.n)}</div>` : ''}</div>
+    ${foot('Drukuj na A4 w skali 100%, jednostronnie – wtedy wycięcie pionków nie zniszczy planszy.')}</section>`;
+}
+
 // ===== Interfejs =====
 const $ = s => document.querySelector(s);
 const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
 const LVL = ['Łatwy', 'Średni', 'Trudny'];
+const HOME_TITLE = document.title;
 let cur = null; // {g, s, hist, mode, human, level, sel, rep, over, lastMove, thinking}
 
 function buildIndex() {
@@ -898,7 +1009,7 @@ function buildIndex() {
 function route() {
   const id = location.hash.slice(1);
   const g = GAMES.find(x => x.id === id);
-  if (!g) { $('#home').hidden = false; $('#game').hidden = true; document.body.style.removeProperty('--pagebg'); cur = null; window.scrollTo(0, 0); return; }
+  if (!g) { document.title = HOME_TITLE; $('#sheet').innerHTML = ''; $('#home').hidden = false; $('#game').hidden = true; document.body.style.removeProperty('--pagebg'); cur = null; window.scrollTo(0, 0); return; }
   $('#home').hidden = true; $('#game').hidden = false;
   openGame(g); window.scrollTo(0, 0);
 }
@@ -914,6 +1025,9 @@ function openGame(g) {
   const prevMode = cur ? cur.mode : 'pvp', prevLvl = cur ? cur.level : 1;
   cur = { g, mode: prevMode, human: 0, level: prevLvl };
   side.value = '0'; $('#level').value = String(prevLvl);
+  document.title = `${g.name} – plansza i zasady`;
+  $('#pdf').href = `pdf/${g.id}.pdf`;
+  buildSheet(g);
   syncModeButtons(); newGame();
 }
 
@@ -1017,6 +1131,46 @@ function statusText() {
   return t + (hint ? `<div class="hint">${hint}</div>` : '');
 }
 
+// plansza bez pionków; print = wersja na papier: większe pola, startowe w kolorach graczy
+function drawBoard(svg, g, print) {
+  const G = g.G, T = g.theme;
+  svg.innerHTML = '';
+  const S = 60, xs = G.pts.map(p => p.x), ys = G.pts.map(p => p.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const pad = 0.75 * S, W = (maxX - minX) * S + 2 * pad, H = (maxY - minY) * S + 2 * pad;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const X = i => (G.pts[i].x - minX) * S + pad, Y = i => (G.pts[i].y - minY) * S + pad;
+  el('rect', { x: 4, y: 4, width: W - 8, height: H - 8, rx: 22, fill: T.board, stroke: T.line, 'stroke-width': 4 }, svg);
+  const start = print ? g.init().b : null;
+  const startFill = i => start[i] === E ? '#fff' : own(start[i]) ? T.p1 : T.p0;
+  const deco = el('g', {}, svg);
+  if (g.cells) {
+    G.pts.forEach((p, i) => {
+      const fill = !print ? 'none' : i === g.center ? T.p1 : (p.x + p.y) % 2 ? 'rgba(255,255,255,.55)' : 'none';
+      el('rect', { x: X(i) - S / 2, y: Y(i) - S / 2, width: S, height: S, fill, stroke: T.line, 'stroke-width': 2 }, deco);
+      if (i === g.center) { el('line', { x1: X(i) - S / 2 + 6, y1: Y(i) - S / 2 + 6, x2: X(i) + S / 2 - 6, y2: Y(i) + S / 2 - 6, stroke: T.line, 'stroke-width': 2, opacity: .5 }, deco); el('line', { x1: X(i) + S / 2 - 6, y1: Y(i) - S / 2 + 6, x2: X(i) - S / 2 + 6, y2: Y(i) + S / 2 - 6, stroke: T.line, 'stroke-width': 2, opacity: .5 }, deco); }
+    });
+  } else if (T.holes) {
+    G.pts.forEach((p, i) => el('circle', Object.assign({ cx: X(i), cy: Y(i), r: S * 0.36, fill: print ? startFill(i) : 'rgba(0,0,0,.35)' }, print ? { stroke: T.line, 'stroke-width': 3 } : {}), deco));
+  } else {
+    if (g.PEN) { const xs2 = g.PEN.map(X), ys2 = g.PEN.map(Y); el('rect', { x: Math.min(...xs2) - S * .4, y: Math.min(...ys2) - S * .4, width: Math.max(...xs2) - Math.min(...xs2) + S * .8, height: Math.max(...ys2) - Math.min(...ys2) + S * .8, rx: 14, fill: T.accent, opacity: .18 }, deco); }
+    G.edges.forEach(([a, b]) => el('line', { x1: X(a), y1: Y(a), x2: X(b), y2: Y(b), stroke: T.line, 'stroke-width': 3.5, 'stroke-linecap': 'round' }, deco));
+    if (g.spot) G.pts.forEach((p, i) => el('circle', { cx: X(i), cy: Y(i), r: S * 0.42, fill: g.spot(i), stroke: '#222', 'stroke-width': 1.5 }, deco));
+    else if (print) G.pts.forEach((p, i) => el('circle', { cx: X(i), cy: Y(i), r: S * 0.17, fill: startFill(i), stroke: T.line, 'stroke-width': 3 }, deco));
+    else G.pts.forEach((p, i) => el('circle', { cx: X(i), cy: Y(i), r: 5, fill: T.line }, deco));
+  }
+  return { S, X, Y, W, H };
+}
+
+function drawPiece(parent, g, p, x, y, S) {
+  const T = g.theme, gp = el('g', {}, parent);
+  el('circle', { cx: x, cy: y + 3, r: S * 0.33, fill: 'rgba(0,0,0,.25)' }, gp);
+  el('circle', { cx: x, cy: y, r: S * 0.33, fill: p ? T.p1 : T.p0, stroke: p ? T.ring1 : T.ring0, 'stroke-width': 3 }, gp);
+  el('circle', { cx: x - S * .1, cy: y - S * .1, r: S * 0.1, fill: '#fff', opacity: .25 }, gp);
+  if (g.icons) { const t = el('text', { x, y: y + S * 0.12, 'text-anchor': 'middle', 'font-size': S * 0.36 }, gp); t.textContent = g.icons[p]; }
+  return gp;
+}
+
 function render() {
   if (!cur) return;
   const g = cur.g, G = g.G, T = g.theme, s = cur.s;
@@ -1038,27 +1192,7 @@ function render() {
   $('#undo').disabled = !cur.hist.length;
 
   // plansza
-  const svg = $('#board'); svg.innerHTML = '';
-  const S = 60, xs = G.pts.map(p => p.x), ys = G.pts.map(p => p.y);
-  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
-  const pad = 0.75 * S, W = (maxX - minX) * S + 2 * pad, H = (maxY - minY) * S + 2 * pad;
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const X = i => (G.pts[i].x - minX) * S + pad, Y = i => (G.pts[i].y - minY) * S + pad;
-  el('rect', { x: 4, y: 4, width: W - 8, height: H - 8, rx: 22, fill: T.board, stroke: T.line, 'stroke-width': 4 }, svg);
-  const deco = el('g', {}, svg);
-  if (g.cells) {
-    G.pts.forEach((p, i) => {
-      el('rect', { x: X(i) - S / 2, y: Y(i) - S / 2, width: S, height: S, fill: 'none', stroke: T.line, 'stroke-width': 2 }, deco);
-      if (i === g.center) { el('line', { x1: X(i) - S / 2 + 6, y1: Y(i) - S / 2 + 6, x2: X(i) + S / 2 - 6, y2: Y(i) + S / 2 - 6, stroke: T.line, 'stroke-width': 2, opacity: .5 }, deco); el('line', { x1: X(i) + S / 2 - 6, y1: Y(i) - S / 2 + 6, x2: X(i) - S / 2 + 6, y2: Y(i) + S / 2 - 6, stroke: T.line, 'stroke-width': 2, opacity: .5 }, deco); }
-    });
-  } else if (T.holes) {
-    G.pts.forEach((p, i) => el('circle', { cx: X(i), cy: Y(i), r: S * 0.36, fill: 'rgba(0,0,0,.35)' }, deco));
-  } else {
-    if (g.PEN) { const xs2 = g.PEN.map(X), ys2 = g.PEN.map(Y); el('rect', { x: Math.min(...xs2) - S * .4, y: Math.min(...ys2) - S * .4, width: Math.max(...xs2) - Math.min(...xs2) + S * .8, height: Math.max(...ys2) - Math.min(...ys2) + S * .8, rx: 14, fill: T.accent, opacity: .18 }, deco); }
-    G.edges.forEach(([a, b]) => el('line', { x1: X(a), y1: Y(a), x2: X(b), y2: Y(b), stroke: T.line, 'stroke-width': 3.5, 'stroke-linecap': 'round' }, deco));
-    if (g.spot) G.pts.forEach((p, i) => el('circle', { cx: X(i), cy: Y(i), r: S * 0.42, fill: g.spot(i), stroke: '#222', 'stroke-width': 1.5 }, deco));
-    else G.pts.forEach((p, i) => el('circle', { cx: X(i), cy: Y(i), r: 5, fill: T.line }, deco));
-  }
+  const svg = $('#board'), { S, X, Y } = drawBoard(svg, g);
   // ostatni ruch
   const lm = cur.lastMove;
   if (lm) {
@@ -1073,11 +1207,7 @@ function render() {
   // pionki
   for (let i = 0; i < G.n; i++) {
     const v = s.b[i]; if (v === E) continue;
-    const p = own(v), gp = el('g', {}, svg);
-    el('circle', { cx: X(i), cy: Y(i) + 3, r: S * 0.33, fill: 'rgba(0,0,0,.25)' }, gp);
-    el('circle', { cx: X(i), cy: Y(i), r: S * 0.33, fill: p ? T.p1 : T.p0, stroke: p ? T.ring1 : T.ring0, 'stroke-width': 3 }, gp);
-    el('circle', { cx: X(i) - S * .1, cy: Y(i) - S * .1, r: S * 0.1, fill: '#fff', opacity: .25 }, gp);
-    if (g.icons) { const t = el('text', { x: X(i), y: Y(i) + S * 0.12, 'text-anchor': 'middle', 'font-size': S * 0.36 }, gp); t.textContent = g.icons[p]; }
+    const gp = drawPiece(svg, g, own(v), X(i), Y(i), S);
     if (v & 2) el('circle', { cx: X(i), cy: Y(i), r: S * 0.09, fill: '#d4af37', stroke: '#000', 'stroke-width': 1 }, gp);
   }
   // zaznaczenie
@@ -1100,6 +1230,8 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#mAi').onclick = () => { cur.mode = 'ai'; syncModeButtons(); newGame(); };
   $('#side').onchange = e => { cur.human = +e.target.value; newGame(); };
   $('#level').onchange = e => { cur.level = +e.target.value; };
+  $('#print').onclick = () => window.print();
+  $('#pdfNote').hidden = location.protocol !== 'file:';
   $('#new').onclick = newGame; $('#undo').onclick = undo; $('#finish').onclick = finishMove;
   window.addEventListener('hashchange', route); route();
 });

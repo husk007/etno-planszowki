@@ -3,6 +3,7 @@ const $ = s => document.querySelector(s);
 const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
 const LVL = ['Łatwy', 'Średni', 'Trudny'];
+const HOME_TITLE = document.title;
 let cur = null; // {g, s, hist, mode, human, level, sel, rep, over, lastMove, thinking}
 
 function buildIndex() {
@@ -19,7 +20,7 @@ function buildIndex() {
 function route() {
   const id = location.hash.slice(1);
   const g = GAMES.find(x => x.id === id);
-  if (!g) { $('#home').hidden = false; $('#game').hidden = true; document.body.style.removeProperty('--pagebg'); cur = null; window.scrollTo(0, 0); return; }
+  if (!g) { document.title = HOME_TITLE; $('#sheet').innerHTML = ''; $('#home').hidden = false; $('#game').hidden = true; document.body.style.removeProperty('--pagebg'); cur = null; window.scrollTo(0, 0); return; }
   $('#home').hidden = true; $('#game').hidden = false;
   openGame(g); window.scrollTo(0, 0);
 }
@@ -35,6 +36,9 @@ function openGame(g) {
   const prevMode = cur ? cur.mode : 'pvp', prevLvl = cur ? cur.level : 1;
   cur = { g, mode: prevMode, human: 0, level: prevLvl };
   side.value = '0'; $('#level').value = String(prevLvl);
+  document.title = `${g.name} – plansza i zasady`;
+  $('#pdf').href = `pdf/${g.id}.pdf`;
+  buildSheet(g);
   syncModeButtons(); newGame();
 }
 
@@ -138,6 +142,46 @@ function statusText() {
   return t + (hint ? `<div class="hint">${hint}</div>` : '');
 }
 
+// plansza bez pionków; print = wersja na papier: większe pola, startowe w kolorach graczy
+function drawBoard(svg, g, print) {
+  const G = g.G, T = g.theme;
+  svg.innerHTML = '';
+  const S = 60, xs = G.pts.map(p => p.x), ys = G.pts.map(p => p.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const pad = 0.75 * S, W = (maxX - minX) * S + 2 * pad, H = (maxY - minY) * S + 2 * pad;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const X = i => (G.pts[i].x - minX) * S + pad, Y = i => (G.pts[i].y - minY) * S + pad;
+  el('rect', { x: 4, y: 4, width: W - 8, height: H - 8, rx: 22, fill: T.board, stroke: T.line, 'stroke-width': 4 }, svg);
+  const start = print ? g.init().b : null;
+  const startFill = i => start[i] === E ? '#fff' : own(start[i]) ? T.p1 : T.p0;
+  const deco = el('g', {}, svg);
+  if (g.cells) {
+    G.pts.forEach((p, i) => {
+      const fill = !print ? 'none' : i === g.center ? T.p1 : (p.x + p.y) % 2 ? 'rgba(255,255,255,.55)' : 'none';
+      el('rect', { x: X(i) - S / 2, y: Y(i) - S / 2, width: S, height: S, fill, stroke: T.line, 'stroke-width': 2 }, deco);
+      if (i === g.center) { el('line', { x1: X(i) - S / 2 + 6, y1: Y(i) - S / 2 + 6, x2: X(i) + S / 2 - 6, y2: Y(i) + S / 2 - 6, stroke: T.line, 'stroke-width': 2, opacity: .5 }, deco); el('line', { x1: X(i) + S / 2 - 6, y1: Y(i) - S / 2 + 6, x2: X(i) - S / 2 + 6, y2: Y(i) + S / 2 - 6, stroke: T.line, 'stroke-width': 2, opacity: .5 }, deco); }
+    });
+  } else if (T.holes) {
+    G.pts.forEach((p, i) => el('circle', Object.assign({ cx: X(i), cy: Y(i), r: S * 0.36, fill: print ? startFill(i) : 'rgba(0,0,0,.35)' }, print ? { stroke: T.line, 'stroke-width': 3 } : {}), deco));
+  } else {
+    if (g.PEN) { const xs2 = g.PEN.map(X), ys2 = g.PEN.map(Y); el('rect', { x: Math.min(...xs2) - S * .4, y: Math.min(...ys2) - S * .4, width: Math.max(...xs2) - Math.min(...xs2) + S * .8, height: Math.max(...ys2) - Math.min(...ys2) + S * .8, rx: 14, fill: T.accent, opacity: .18 }, deco); }
+    G.edges.forEach(([a, b]) => el('line', { x1: X(a), y1: Y(a), x2: X(b), y2: Y(b), stroke: T.line, 'stroke-width': 3.5, 'stroke-linecap': 'round' }, deco));
+    if (g.spot) G.pts.forEach((p, i) => el('circle', { cx: X(i), cy: Y(i), r: S * 0.42, fill: g.spot(i), stroke: '#222', 'stroke-width': 1.5 }, deco));
+    else if (print) G.pts.forEach((p, i) => el('circle', { cx: X(i), cy: Y(i), r: S * 0.17, fill: startFill(i), stroke: T.line, 'stroke-width': 3 }, deco));
+    else G.pts.forEach((p, i) => el('circle', { cx: X(i), cy: Y(i), r: 5, fill: T.line }, deco));
+  }
+  return { S, X, Y, W, H };
+}
+
+function drawPiece(parent, g, p, x, y, S) {
+  const T = g.theme, gp = el('g', {}, parent);
+  el('circle', { cx: x, cy: y + 3, r: S * 0.33, fill: 'rgba(0,0,0,.25)' }, gp);
+  el('circle', { cx: x, cy: y, r: S * 0.33, fill: p ? T.p1 : T.p0, stroke: p ? T.ring1 : T.ring0, 'stroke-width': 3 }, gp);
+  el('circle', { cx: x - S * .1, cy: y - S * .1, r: S * 0.1, fill: '#fff', opacity: .25 }, gp);
+  if (g.icons) { const t = el('text', { x, y: y + S * 0.12, 'text-anchor': 'middle', 'font-size': S * 0.36 }, gp); t.textContent = g.icons[p]; }
+  return gp;
+}
+
 function render() {
   if (!cur) return;
   const g = cur.g, G = g.G, T = g.theme, s = cur.s;
@@ -159,27 +203,7 @@ function render() {
   $('#undo').disabled = !cur.hist.length;
 
   // plansza
-  const svg = $('#board'); svg.innerHTML = '';
-  const S = 60, xs = G.pts.map(p => p.x), ys = G.pts.map(p => p.y);
-  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
-  const pad = 0.75 * S, W = (maxX - minX) * S + 2 * pad, H = (maxY - minY) * S + 2 * pad;
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const X = i => (G.pts[i].x - minX) * S + pad, Y = i => (G.pts[i].y - minY) * S + pad;
-  el('rect', { x: 4, y: 4, width: W - 8, height: H - 8, rx: 22, fill: T.board, stroke: T.line, 'stroke-width': 4 }, svg);
-  const deco = el('g', {}, svg);
-  if (g.cells) {
-    G.pts.forEach((p, i) => {
-      el('rect', { x: X(i) - S / 2, y: Y(i) - S / 2, width: S, height: S, fill: 'none', stroke: T.line, 'stroke-width': 2 }, deco);
-      if (i === g.center) { el('line', { x1: X(i) - S / 2 + 6, y1: Y(i) - S / 2 + 6, x2: X(i) + S / 2 - 6, y2: Y(i) + S / 2 - 6, stroke: T.line, 'stroke-width': 2, opacity: .5 }, deco); el('line', { x1: X(i) + S / 2 - 6, y1: Y(i) - S / 2 + 6, x2: X(i) - S / 2 + 6, y2: Y(i) + S / 2 - 6, stroke: T.line, 'stroke-width': 2, opacity: .5 }, deco); }
-    });
-  } else if (T.holes) {
-    G.pts.forEach((p, i) => el('circle', { cx: X(i), cy: Y(i), r: S * 0.36, fill: 'rgba(0,0,0,.35)' }, deco));
-  } else {
-    if (g.PEN) { const xs2 = g.PEN.map(X), ys2 = g.PEN.map(Y); el('rect', { x: Math.min(...xs2) - S * .4, y: Math.min(...ys2) - S * .4, width: Math.max(...xs2) - Math.min(...xs2) + S * .8, height: Math.max(...ys2) - Math.min(...ys2) + S * .8, rx: 14, fill: T.accent, opacity: .18 }, deco); }
-    G.edges.forEach(([a, b]) => el('line', { x1: X(a), y1: Y(a), x2: X(b), y2: Y(b), stroke: T.line, 'stroke-width': 3.5, 'stroke-linecap': 'round' }, deco));
-    if (g.spot) G.pts.forEach((p, i) => el('circle', { cx: X(i), cy: Y(i), r: S * 0.42, fill: g.spot(i), stroke: '#222', 'stroke-width': 1.5 }, deco));
-    else G.pts.forEach((p, i) => el('circle', { cx: X(i), cy: Y(i), r: 5, fill: T.line }, deco));
-  }
+  const svg = $('#board'), { S, X, Y } = drawBoard(svg, g);
   // ostatni ruch
   const lm = cur.lastMove;
   if (lm) {
@@ -194,11 +218,7 @@ function render() {
   // pionki
   for (let i = 0; i < G.n; i++) {
     const v = s.b[i]; if (v === E) continue;
-    const p = own(v), gp = el('g', {}, svg);
-    el('circle', { cx: X(i), cy: Y(i) + 3, r: S * 0.33, fill: 'rgba(0,0,0,.25)' }, gp);
-    el('circle', { cx: X(i), cy: Y(i), r: S * 0.33, fill: p ? T.p1 : T.p0, stroke: p ? T.ring1 : T.ring0, 'stroke-width': 3 }, gp);
-    el('circle', { cx: X(i) - S * .1, cy: Y(i) - S * .1, r: S * 0.1, fill: '#fff', opacity: .25 }, gp);
-    if (g.icons) { const t = el('text', { x: X(i), y: Y(i) + S * 0.12, 'text-anchor': 'middle', 'font-size': S * 0.36 }, gp); t.textContent = g.icons[p]; }
+    const gp = drawPiece(svg, g, own(v), X(i), Y(i), S);
     if (v & 2) el('circle', { cx: X(i), cy: Y(i), r: S * 0.09, fill: '#d4af37', stroke: '#000', 'stroke-width': 1 }, gp);
   }
   // zaznaczenie
@@ -221,6 +241,8 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#mAi').onclick = () => { cur.mode = 'ai'; syncModeButtons(); newGame(); };
   $('#side').onchange = e => { cur.human = +e.target.value; newGame(); };
   $('#level').onchange = e => { cur.level = +e.target.value; };
+  $('#print').onclick = () => window.print();
+  $('#pdfNote').hidden = location.protocol !== 'file:';
   $('#new').onclick = newGame; $('#undo').onclick = undo; $('#finish').onclick = finishMove;
   window.addEventListener('hashchange', route); route();
 });

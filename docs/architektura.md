@@ -6,6 +6,7 @@ Strona to czysty JavaScript bez bibliotek i bez kroku kompilacji. `build.py` tyl
 src/shell.html  ──┐
 src/games.js    ──┼──► build.py ──► index.html
 src/games-extra.js┤
+src/print.js    ──┤
 src/ui.js       ──┘
 ```
 
@@ -76,6 +77,13 @@ Najpierw sprawdzane są ruchy bijące. Przy remisach w ocenie wybór jest losowy
 - Remis po **trzykrotnym powtórzeniu pozycji** liczy interfejs (słownik `rep`), bo silnik przeszukiwania go nie potrzebuje.
 - Cofanie trzyma pełne stany w `hist`.
 
+## Wydruk (`src/print.js`)
+
+`buildSheet(g)` przy otwarciu gry buduje ukryty arkusz `#sheet`: dwie strony A4 widoczne tylko w druku. Planszę i pionki rysują te same funkcje co na ekranie (`drawBoard` i `drawPiece` z `ui.js`), więc wydruk zawsze zgadza się z grą. Z arkusza korzysta przycisk **Drukuj** oraz `tools/pdf.py`, który przez Chromium zapisuje `pdf/<id>.pdf` i sprawdza, czy plik ma dokładnie 2 strony.
+
+- `paperRules` usuwa z zasad fragmenty dotyczące tylko przeglądarki (przyciski, limit ruchów). Jeśli dopiszesz taki zwrot w nowej grze, dodaj go tam.
+- `marks: { n, text }` w definicji gry dodaje dodatkowe znaczniki do wycięcia (Jasyr).
+
 ## Jak dodać nową grę
 
 1. W `src/games-extra.js` (albo `games.js`) dopisz blok w tym samym stylu:
@@ -108,7 +116,7 @@ Najpierw sprawdzane są ruchy bijące. Przy remisach w ocenie wybór jest losowy
 4. Uruchom:
 
 ```bash
-node tests/test.js && node tools/zasady.js && python3 build.py
+node tools/zasady.js && python3 build.py && python3 tools/pdf.py && node tests/test.js
 ```
 
 5. Dopisz grę do tabeli w `README.md` i źródło zasad do stopki w `src/shell.html`.

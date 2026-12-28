@@ -4,7 +4,7 @@
 
 15 tradycyjnych gier planszowych z różnych zakątków świata w przeglądarce. Każdą można grać **we dwie osoby na jednym urządzeniu** albo **z komputerem** na jednym z trzech poziomów trudności. Program pilnuje zasad – pozwala wykonać tylko dozwolone ruchy i sam rozpoznaje koniec partii.
 
-Cała strona to jeden plik `index.html` bez żadnych zależności. Działa offline, na telefonie i na komputerze.
+Każdą grę można też wydrukować i zagrać na papierze. Cała strona to jeden plik `index.html` bez żadnych zależności (obok leżą tylko gotowe PDF-y do pobrania). Działa offline, na telefonie i na komputerze.
 
 > **Inspiracja:** strona jest inspirowana stroną [Etno Warsztaty](https://www.etnowarsztaty.pl/) (etnowarsztaty.pl) Ani i Robba Maciągów. Pomysły na 10 pierwszych gier pochodzą z ich zestawu [„Etniczne gry planszowe ze świata”](https://www.etnowarsztaty.pl/etniczne-gry-planszowe-ze-swiata/). To nieoficjalny, fanowski projekt – nie jest stroną Etno Warsztatów.
 
@@ -51,18 +51,30 @@ Pełne zasady każdej gry: **[docs/zasady.md](docs/zasady.md)**.
 4. Przy biciu wielokrotnym dotykaj kolejnych pól. Jeśli wolno przerwać serię (Felli, Konane), pojawi się przycisk **✔ Zakończ ruch**.
 5. **↶ Cofnij** cofa ruch (w grze z komputerem – Twój ruch i odpowiedź komputera). **↻ Nowa gra** zaczyna od nowa.
 
+### Wersja papierowa (PDF)
+
+Przy każdej grze jest ramka **Zagraj w domu na papierze**:
+
+- **⬇ Pobierz PDF** – gotowy plik A4 z folderu [`pdf/`](pdf/): na pierwszej kartce kolorowa plansza, na drugiej zasady, ustawienie początkowe i pionki do wycięcia.
+- **🖨 Drukuj** – drukuje te same dwie kartki od razu z przeglądarki. Działa też bez folderu `pdf/`, gdy masz tylko plik `index.html`.
+
+Drukuj w skali 100%, jednostronnie. Zamiast wyciętych pionków wystarczą guziki, monety albo kamyki.
+
 ## Struktura repozytorium
 
 ```
 index.html            gotowa strona (generowana – nie edytuj ręcznie)
 build.py              składa src/ w index.html
 src/
-  shell.html          HTML i CSS strony, z miejscami /*GAMES*/ i /*UI*/
+  shell.html          HTML i CSS strony, z miejscami /*GAMES*/, /*PRINT*/ i /*UI*/
   games.js            silnik (grafy plansz, ruchy, minimax) + 10 gier Etno Warsztatów
   games-extra.js      5 gier dodatkowych
+  print.js            arkusz do druku: plansza, zasady, pionki do wycięcia
   ui.js               interfejs: rysowanie planszy w SVG, kliknięcia, tryby, cofanie
 tests/test.js         testy zasad i ruchów komputera
 tools/zasady.js       generuje docs/zasady.md z opisów w kodzie
+tools/pdf.py          generuje pdf/ z gotowego index.html
+pdf/                  plansze i zasady do druku, po jednym pliku na grę (generowane)
 docs/
   zasady.md           zasady wszystkich gier
   architektura.md     jak działa silnik i jak dodać nową grę
@@ -77,6 +89,7 @@ Potrzebne są tylko **Python 3** (budowanie) i **Node.js** (testy, dokumentacja)
 python3 build.py        # zbuduj index.html po zmianach w src/
 node tests/test.js      # sprawdź zasady wszystkich gier
 node tools/zasady.js    # odśwież docs/zasady.md
+python3 tools/pdf.py    # odśwież pdf/ (po build.py; wymaga Chromium i internetu)
 ```
 
 Testy rozgrywają w każdej grze 40 losowych partii do końca, sprawdzają, że komputer zawsze wybiera dozwolony ruch i myśli krócej niż 3 sekundy, oraz kilka zasad wprost (np. otwarcie Konane, zakaz stawiania na środku w Sidży).
