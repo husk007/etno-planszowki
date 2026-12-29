@@ -519,6 +519,7 @@ const GAMES = [];
     id: 'jasyr', name: 'Jasyr', country: 'I Rzeczpospolita', flag: '🇵🇱', G, depth: 4, cap: 160,
     players: ['Białe', 'Karmazynowe'],
     theme: { bg: '#5c0a1a', card: 'linear-gradient(180deg,#fff 0 50%,#9b111e 50%)', board: '#f1e4c8', line: '#9b111e', p0: '#ffffff', p1: '#9b111e', ring0: '#9b111e', ring1: '#d4af37', accent: '#d4af37', ink: '#fff' },
+    marks: { n: 10, text: 'Złote krążki to znaczniki: połóż jeden na łuczniku, który bił.' }, // tylko w wersji do druku
     spot: i => (i < 5 || i >= 20) ? '#4a3631' : '#6f9fd2',
     init() { const b = Array(25).fill(E); for (let x = 0; x < 5; x++) { b[id(4, x)] = 0; b[id(0, x)] = 1; } return { b, turn: 0, ply: 0, lost: [0, 0], pend: [0, 0], last: [null, null] }; },
     moves(s) {

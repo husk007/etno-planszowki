@@ -46,5 +46,12 @@ ok(G('jasyr').G.edges.length === 39, 'jasyr: 39 linii na planszy');
 const mt = G('mutorere'), ms0 = mt.moves(mt.init());
 ok(ms0.length === 2 && ms0.every(m => m.to === 8), 'mū tōrere: na start tylko 2 wejścia do pūtahi');
 
+// 4) każda gra ma aktualny co do liczby stron arkusz do druku (python3 tools/pdf.py)
+for (const g of GAMES) {
+  const f = path.join(__dirname, '..', 'pdf', g.id + '.pdf');
+  const pages = fs.existsSync(f) ? (fs.readFileSync(f, 'latin1').match(/\/Type\s*\/Page\b/g) || []).length : 0;
+  ok(pages === 2, `${g.id}: pdf/${g.id}.pdf ma mieć 2 strony, ma ${pages}`);
+}
+
 console.log(failed ? `\n${failed} błędów` : '\nWszystkie testy przeszły.');
 process.exit(failed ? 1 : 0);

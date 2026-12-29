@@ -73,6 +73,48 @@ select,.btn{font:inherit;font-weight:700;border-radius:30px;border:2px solid #cc
 .fact{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--cardbg);position:relative;overflow:hidden}
 .fact span{display:block;background:rgba(255,255,255,.92);border-radius:8px;padding:8px 10px;font-size:14px}
 .src{font-size:12.5px;color:#666;margin-top:10px}
+.paper{margin-top:14px;padding:12px 14px;border:2px dashed var(--accent);border-radius:14px;background:#faf6ee}
+.paper p{margin:4px 0 10px;font-size:14px;color:#555}
+.paper p:last-child{margin:10px 0 0}
+.paper .btn{display:inline-block;text-decoration:none;margin-right:4px}
+/* arkusz do druku: 2 strony A4 (treść buduje src/print.js) */
+#sheet{display:none}
+@page{size:A4 portrait;margin:0}
+@media print{
+ body{background:#fff}
+ #home{padding:10mm}
+ #game,body:has(#sheet .sp) .made{display:none!important}
+ #sheet{display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+/* min-height, nie height: za długa treść ma dać trzecią stronę, którą wykryje tools/pdf.py */
+.sp{width:210mm;min-height:296mm;padding:8mm;display:flex;flex-direction:column;color:#2b2118;font-size:10.5pt;line-height:1.38}
+.sp+.sp{break-before:page}
+.spHead,.spBoard{outline:.5mm solid var(--line);outline-offset:-.5mm}
+.spHead{background:var(--cardbg);border-radius:5mm;padding:3.5mm;display:flex}
+.spHead div{background:#fff;border-radius:3mm;padding:1.5mm 5mm;display:flex;align-items:baseline;gap:4mm}
+.spHead h2{font-family:Marcellus,serif;font-weight:400;font-size:25pt;line-height:1.2;margin:0}
+.spHead span{font-weight:600;font-size:12pt}
+.spBoard{margin:auto 0;background:var(--cardbg);border-radius:7mm;padding:6mm}
+.spBoard svg{display:block;width:100%}
+.spLegend{display:flex;justify-content:center;gap:10mm;font-weight:800;font-size:12pt;margin-bottom:3mm}
+.spLegend span{display:flex;align-items:center;gap:2mm}
+.spLegend svg{width:8mm;height:8mm}
+.spFact{text-align:center;margin:0 6mm 4mm}
+.spFoot{display:flex;align-items:center;justify-content:space-between;gap:6mm;margin-top:auto;padding-top:3mm;font-size:8pt;line-height:1.35;color:#555}
+.spFoot .by{display:flex;align-items:center;gap:2mm;white-space:nowrap;font-family:'Space Grotesk',sans-serif;font-weight:500;font-size:9pt;color:#0F1318}
+.spFoot svg{height:8mm;width:auto}
+.spRules{margin-top:4mm;font-size:12pt}
+.spRules h3,.spCut h3{font-family:Marcellus,serif;font-weight:400;font-size:16pt;line-height:1.2;margin:0 0 1.5mm}
+.spRules p{margin:0 0 1.5mm}
+.spRules ul{margin:0;padding-left:5mm}
+.spRules li{margin:0 0 1.2mm}
+.spStart{float:right;width:56mm;margin:0 0 2mm 5mm;text-align:center;font-size:9pt}
+.spStart svg{display:block;width:100%;margin-bottom:1mm}
+.spCut{margin-top:auto;border-top:.4mm dashed #555;padding-top:3mm}
+.spCut p{margin:0 0 2mm;font-size:9pt}
+.spPieces{display:flex;flex-wrap:wrap;gap:1.5mm}
+.spPieces svg{flex:none}
+.spPieces+.spPieces{margin-top:2mm}
 </style>
 </head>
 <body>
@@ -120,6 +162,13 @@ select,.btn{font:inherit;font-weight:700;border-radius:30px;border:2px solid #cc
       <svg id="board" xmlns="http://www.w3.org/2000/svg"></svg>
       <button class="btn main" id="finish" hidden>✔ Zakończ ruch</button>
       <div id="info"></div>
+      <div class="paper">
+        <b>Zagraj w domu na papierze</b>
+        <p>Kolorowa plansza na pierwszej kartce, zasady i pionki do wycięcia na drugiej (A4).</p>
+        <a class="btn main" id="pdf" download>⬇ Pobierz PDF</a>
+        <button class="btn" id="print">🖨 Drukuj</button>
+        <p id="pdfNote" hidden>Masz tylko plik index.html, bez folderu pdf? Użyj „Drukuj” i wybierz „Zapisz jako PDF”.</p>
+      </div>
     </div></div>
     <div class="panel rules">
       <h3>Zasady</h3>
@@ -130,9 +179,11 @@ select,.btn{font:inherit;font-weight:700;border-radius:30px;border:2px solid #cc
     </div>
   </div>
 </section>
-<div class="made"><a href="https://github.com/husk007/etno-planszowki" target="_blank" rel="noopener" title="Wykonane przez huSk">Wykonane przez <svg width="90" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 420" role="img" aria-label="huSk"><g transform="translate(20, 20) scale(0.742)"><path fill-rule="evenodd" fill="#0F1318" d="M 256 28 A 228 228 0 1 0 256 484 A 228 228 0 1 0 256 28 Z M 162 158 L 76 244 Q 64 256 76 268 L 162 354 L 162 316 L 102 256 L 162 196 Z M 350 158 L 436 244 Q 448 256 436 268 L 350 354 L 350 316 L 410 256 L 350 196 Z M 251 82 C 251 142 177 166 177 256 C 177 302 196 330 220 348 L 236 328 C 216 313 203 290 203 256 C 203 176 277 154 277 82 Z M 261 430 C 261 370 335 346 335 256 C 335 210 316 182 292 164 L 276 184 C 296 199 309 222 309 256 C 309 336 235 358 235 430 Z M 260.4 220.3 A 22 36 7 1 1 251.6 291.7 A 22 36 7 1 1 260.4 220.3 Z"/></g><text x="454" y="274" font-family="'Space Grotesk', 'Segoe UI', system-ui, sans-serif" font-size="188" font-weight="700" letter-spacing="-4" fill="#0F1318">huSk</text></svg></a></div>
+<div id="sheet" aria-hidden="true"></div>
+<div class="made"><a href="https://github.com/husk007/etno-planszowki" target="_blank" rel="noopener" title="Wykonane przez huSk">Wykonane przez <svg id="logo" width="90" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 420" role="img" aria-label="huSk"><g transform="translate(20, 20) scale(0.742)"><path fill-rule="evenodd" fill="#0F1318" d="M 256 28 A 228 228 0 1 0 256 484 A 228 228 0 1 0 256 28 Z M 162 158 L 76 244 Q 64 256 76 268 L 162 354 L 162 316 L 102 256 L 162 196 Z M 350 158 L 436 244 Q 448 256 436 268 L 350 354 L 350 316 L 410 256 L 350 196 Z M 251 82 C 251 142 177 166 177 256 C 177 302 196 330 220 348 L 236 328 C 216 313 203 290 203 256 C 203 176 277 154 277 82 Z M 261 430 C 261 370 335 346 335 256 C 335 210 316 182 292 164 L 276 184 C 296 199 309 222 309 256 C 309 336 235 358 235 430 Z M 260.4 220.3 A 22 36 7 1 1 251.6 291.7 A 22 36 7 1 1 260.4 220.3 Z"/></g><text x="454" y="274" font-family="'Space Grotesk', 'Segoe UI', system-ui, sans-serif" font-size="188" font-weight="700" letter-spacing="-4" fill="#0F1318">huSk</text></svg></a></div>
 <script>
 /*GAMES*/
+/*PRINT*/
 /*UI*/
 </script>
 </body>
